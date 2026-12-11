@@ -1,0 +1,121 @@
+extends CharacterBody3D
+## Controlador do Charmander no Prototipo 0:
+## - Movimento WASD relativo a rotacao da camera 2.5D
+## - Dash responsivo no Espaco com cooldown
+## - Ataque basico de teste no 1 mirando na direcao do mouse no chao
+
+@export var move_speed: float = 5.6
+@export var dash_speed: float = 15.0
+@export var dash_duration: float = 0.20
+@export var dash_cooldown: float = 1.0
+
+var _dash_timer: float = 0.0
+var _dash_cd_timer: float = 0.0
+var _dash_dir: Vector3 = Vector3.ZERO
+var _facing_dir: Vector3 = Vector3(0.0, 0.0, 1.0)
+
+@onready var _sprite: PMDSprite3D = $PMDSprite3D
+
+signal dash_state_changed(cooldown_left: float, cooldown_total: float)
+
+
+func _ready() -> void:
+	_sprite.oneshot_finished.connect(_on_sprite_oneshot_finished)
+
+
+func _physics_process(delta: float) -> void:
+	if _dash_cd_timer > 0.0:
+		_dash_cd_timer = maxf(0.0, _dash_cd_timer - delta)
+		dash_state_changed.emit(_dash_cd_timer, dash_cooldown)
+
+	var move_dir := _get_camera_relative_input()
+
+	# Dash (Espaco)
+	if Input.is_action_just_pressed("dash") and _dash_cd_timer <= 0.0 and _dash_timer <= 0.0:
+		_dash_dir = move_dir if move_dir.length_squared() > 0.01 else _facing_dir
+		_dash_timer = dash_duration
+		_dash_cd_timer = dash_cooldown
+		_facing_dir = _dash_dir
+		_sprite.set_facing_direction(_facing_dir)
+		_sprite.play("Hop", false, true)
+		dash_state_changed.emit(_dash_cd_timer, dash_cooldown)
+
+	# Ataque de teste (tecla 1) mirando no cursor do mouse no chao
+	if Input.is_action_just_pressed("skill_1") and _dash_timer <= 0.0:
+		var aim_dir := _get_mouse_ground_direction()
+		if aim_dir.length_squared() > 0.01:
+			_facing_dir = aim_dir
+			_sprite.set_facing_direction(_facing_dir)
+		_sprite.play("Attack", false, true)
+
+	# Movimento horizontal
+	if _dash_timer > 0.0:
+		_dash_timer -= delta
+		velocity.x = _dash_dir.x * dash_speed
+		velocity.z = _dash_dir.z * dash_speed
+	elif move_dir.length_squared() > 0.01:
+		_facing_dir = move_dir
+		_sprite.set_facing_direction(_facing_dir)
+		velocity.x = move_dir.x * move_speed
+		velocity.z = move_dir.z * move_speed
+		if not _sprite.is_playing_oneshot():
+			_sprite.play("Walk", true)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * 10.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * 10.0 * delta)
+		if not _sprite.is_playing_oneshot():
+			_sprite.play("Idle", true)
+
+	# Gravidade simples
+	if not is_on_floor():
+		velocity.y -= 20.0 * delta
+	else:
+		velocity.y = 0.0
+
+	move_and_slide()
+
+
+func _on_sprite_oneshot_finished(_anim_name: String) -> void:
+	if velocity.length_squared() > 0.1:
+		_sprite.play("Walk", true)
+	else:
+		_sprite.play("Idle", true)
+
+
+func _get_camera_relative_input() -> Vector3:
+	var input_x := Input.get_axis("move_left", "move_right")
+	var input_y := Input.get_axis("move_forward", "move_back")
+	if absf(input_x) < 0.01 and absf(input_y) < 0.01:
+		return Vector3.ZERO
+
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return Vector3(input_x, 0.0, input_y).normalized()
+
+	var cam_right := cam.global_transform.basis.x
+	cam_right.y = 0.0
+	cam_right = cam_right.normalized()
+
+	var cam_back := cam.global_transform.basis.z
+	cam_back.y = 0.0
+	cam_back = cam_back.normalized()
+
+	return (cam_right * input_x + cam_back * input_y).normalized()
+
+
+func _get_mouse_ground_direction() -> Vector3:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return _facing_dir
+
+	var mouse_pos := get_viewport().get_mouse_position()
+	var ray_origin := cam.project_ray_origin(mouse_pos)
+	var ray_dir := cam.project_ray_normal(mouse_pos)
+	var ground_plane := Plane(Vector3.UP, global_position.y)
+	var hit: Variant = ground_plane.intersects_ray(ray_origin, ray_dir)
+	if hit is Vector3:
+		var delta_vec: Vector3 = hit - global_position
+		delta_vec.y = 0.0
+		if delta_vec.length_squared() > 0.01:
+			return delta_vec.normalized()
+	return _facing_dir
