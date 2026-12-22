@@ -1,0 +1,33 @@
+# Decisões de arquitetura
+
+Formato: `Decisão | Motivo | Alternativa descartada | Gatilho para revisitar`.
+
+---
+
+## 1. Dano negativo (Fase 1, implementado)
+
+- **Decisão:** `take_damage` rejeita valor negativo com `push_warning` + `return` (não usa `abs()`).
+- **Motivo:** `abs()` mascararia bug na fórmula de defesa; dano 0 continua válido (`< 0`, não `<= 0`).
+- **Alternativa descartada:** `abs()`, ou aceitar negativo como cura.
+- **Gatilho para revisitar:** quando existir sistema de cura (criar `heal()` separado, não reutilizar `take_damage`).
+
+## 2. Onde mora a barra do boss (Fase 1, implementado)
+
+- **Decisão:** barra de HP do boss é HUD de tela (topo central); barra sobre a cabeça fica para mobs (Fase 4). `Health` não conhece a barra, a barra ouve `changed`.
+- **Motivo:** boss precisa ficar evidente (estilo Target Info do FFXIV); quem reage guarda a reação.
+- **Alternativa descartada:** `Health` atualizando a UI diretamente.
+- **Gatilho para revisitar:** ao existir mais de um boss ao mesmo tempo na tela.
+
+## 3. Como a barra encontra o Health (Fase 1, implementado e testado)
+
+- **Decisão:** `HealthBar` recebe o `Health` por referência exportada (`@export var health: Health`), não por `NodePath` em texto.
+- **Motivo:** o editor mantém a ligação ao renomear/mover nós (testado); caminho em texto quebrava em silêncio.
+- **Alternativa descartada:** `NodePath` com `"../../../GengarBoss/Health"` e Autoload de eventos.
+- **Gatilho para revisitar:** boss que nasce depois do HUD (a referência na cena ainda não existe).
+
+## 4. Papel, espécie e encontro (intenção para a Fase 3, ainda sem código)
+
+- **Decisão:** cenas de papel (Player, Boss, Mob, Ally) recebem a espécie como `Resource`; o fator de vida do boss (×20, ×40) mora num dado de encontro.
+- **Motivo:** capturar cria instância nova de `Ally` sem herdar nada do boss; o mesmo Pokémon tem vida diferente conforme a situação.
+- **Alternativa descartada:** herança (`Boss extends Gengar`) e cena por espécie × papel.
+- **Gatilho para revisitar:** ao criar `PokemonSpeciesData` e as definições de dungeon (Fase 3).

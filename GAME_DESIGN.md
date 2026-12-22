@@ -1,6 +1,6 @@
 # Poke-Dungeon — Game Design Document (GDD)
 
-> **Status:** v2.0 — Todos os 9 blocos definidos (Sistemas, Arquitetura, Lore, Quests & Campanhas)! Pronto para estudos no Godot 4 e início do **Protótipo 0**.
+> **Status:** v2.1 — Todos os 9 blocos definidos + **Seção 10 (Checklist Progressivo de Desenvolvimento)** adicionada. **Fase 0 concluída!** Próximo passo: **Fase 1 (Combate Básico & Alvo)**.
 > **Proposta central:** Um **Action RPG / Dungeon Crawler Procedural 2.5D (HD-2D)** onde **você É o Pokémon** (controlando 1 Pokémon por vez), unindo **dungeons e raids táticas estilo FFXIV**, **grind de loot/drops/profissões estilo Tree of Savior & PXG**, **direção de arte híbrida 2.5D estilo Octopath Traveler**, e um **Hideout vivo povoado por Pokémon aventureiros (bots simulando jogadores reais)** — inicialmente Single-player com bots, projetado para Co-op futuro.
 > **IP & Destino:** Fangame de Pokémon para estudo e aprendizado agora, com arquitetura *data-driven* para possibilitar conversão futura em IP original.
 
@@ -136,7 +136,14 @@
   - **Housing (Casa Decorável):** o jogador possui sua própria casa que pode ser decorada livremente (móveis, troféus de Boss, itens cosméticos — integrando-se também a profissões e recompensas).
 - **Simulação de Bots (Pokémon Aventureiros como "Jogadores Reais"):**
   - **Propósito central:** garantir que a experiência de MMO (grupos, raids, economia) esteja sempre viva e jogável mesmo em um projeto pessoal solo.
-  - **Simulação abstrata + presença no Hub:** cada bot tem nome, espécie, nível de conta, papel (Tank/Healer/DPS), **2 profissões** e objetivos próprios. Eles evoluem, farmam, craftam, compram/vendem no **Marketplace** e interagem num **Chat de Cidade/Guilda** dinâmico.
+  - **População Estratificada (300–400 perfis persistentes):**
+    - Banco de **300 a 400 bots** divididos em **faixas de nível** (iniciais, intermediários, avançados, endgame), garantindo que o jogador encontre "pessoas novas" e conteúdo ativo em qualquer estágio da jornada.
+    - Cerca de **~100 bots "online" por ciclo** espalhados pelas diferentes faixas (com uma parcela visível andando pelo Hideout atual).
+    - Cada bot possui nome, espécie, nível, papel (Tank/Healer/DPS), **2 profissões**, **inventário próprio**, **personalidade** (competitivo, tranquilo, reservado/sem papo, vendedor etc.) e **ritmo de jogo** (*casual*, *regular*, *tryhard*).
+  - **Simulação em Ciclos & Economia Fechada:**
+    - Ao concluir uma dungeon, cada bot ativo rola **atividades conforme seu ritmo** (tryhards fazem mais ações; casuais fazem menos): coletar materiais, completar dungeon e dropar loot, craftar, anunciar item no **Marketplace** ou comprar item de outro bot para craftar — evitando acúmulo infinito no mercado.
+  - **Chat & IA Opcional (Futuro):**
+    - Camada base offline via templates de personalidade + atividade recente, com opção futura de conectar **API de IA (LLM)** para conversas dinâmicas e únicas respeitando o perfil gamer de cada bot.
   - **Matchmaking / Duty Finder:** forma grupos automaticamente com bots compatíveis para qualquer dungeon ou raid.
 - **Curva de Habilidade & Desafio nas Dungeons:**
   - Bots de nível de conta mais baixo (início do jogo) se comportam como jogadores novatos; bots de nível mais alto/endgame jogam de forma experiente.
@@ -157,16 +164,7 @@
     - `data/skills/` — habilidades construídas sobre arquétipos reutilizáveis (Projétil, Cone, AoE, Cura, Buff, Dash, Ultimate);
     - `data/items/`, `data/dungeons/`, `data/quests/`, `data/bots/`.
   - Facilita aprendizado, escalabilidade, criação de conteúdo sem mexer no código e eventual migração para IP original.
-- **Roadmap em Camadas (Começando pelo Protótipo 0):**
-  - **Protótipo 0 (Vertical Slice inicial):**
-    1. 1 sala de dungeon 2.5D com iluminação estilo *Octopath* (tochas, sombras, bloom);
-    2. **Charmander** jogável com sprite 8 direções (`PMDCollab/SpriteCollab`) sincronizado à câmera giratória (`RMB` + zoom);
-    3. Controles completos (`WASD`, Dash no `Espaço`, `1–5` com mira híbrida);
-    4. **Gengar** como Mini-Boss de teste com barra de HP, **barra de Stagger/Break** e **2–3 mecânicas telegráficas estilo FFXIV** (círculo AoE, cone e *donut*).
-  - **Camada 1:** Geração procedural modular de salas + 3 bots de party (Tank/Healer/DPS) + drops, captura e Ovo Elemental.
-  - **Camada 2:** Hideout inicial + Incubadora + Equipamentos/Gemas/Reroll + Profissões + Missões iniciais.
-  - **Camada 3:** Bots simulando economia/Marketplace/chat + Housing + Dificuldades (Difícil/Savage) + Raids (8 Pokémon) + Campanhas temáticas.
-  - **Camada 4:** Co-op híbrido em rede (amigos + bots) e expansão de conteúdo/hubs.
+- **Roadmap de Execução:** detalhado passo a passo na **[Seção 10 — Etapas do Desenvolvimento](#10-etapas-do-desenvolvimento-checklist-progressivo)** ao final deste documento (para avançar uma peça por vez, aprendendo Godot 4 sem pular etapas).
 
 ---
 
@@ -223,3 +221,103 @@
   - **Móveis e troféus** para o Housing;
   - **Títulos** de prestígio;
   - **Mega Stones** (abrindo espaço para Mega Evoluções em endgame — detalhes a balancear futuramente).
+
+---
+
+## 10. Etapas do Desenvolvimento (Checklist Progressivo)
+
+> **Regra de Ouro:** Só avance para a próxima etapa quando a etapa atual estiver **rodando e gostosa de jogar** no Godot 4. Cada fase introduz poucos conceitos novos de cada vez para você dominar a engine sem ansiedade.
+
+### Fase 0 — Fundação 2.5D (Protótipo 0: Parte 1) ✅ *Concluída*
+- **Objetivo:** validar visual HD-2D, câmera giratória e movimentação básica.
+- **O que você pratica no Godot:** Cenas (`.tscn`), Árvore de Nós, `CharacterBody3D`, `Sprite3D`, `Camera3D`, `WorldEnvironment`, Luzes (`OmniLight3D`) e `Signals`.
+- [x] Criar estrutura do projeto Godot 4 (`project.godot`, inputs `WASD`, `Espaço`, `1–5`).
+- [x] Baixar sprites do Charmander (`0004`) e Gengar (`0094`) do `PMDCollab/SpriteCollab`.
+- [x] Implementar `PMDSprite3D` (loader de `AnimData.xml` + rotação automática em 8 direções).
+- [x] Montar arena 2.5D com iluminação estilo *Octopath* (tochas, sombras, SSAO, bloom, névoa).
+- [x] Implementar movimento `WASD` relativo à câmera, câmera giratória (`RMB` + zoom), Dash (`Espaço`) e Gengar estático de referência.
+
+---
+
+### Fase 1 — Combate Básico & Alvo (Protótipo 0: Parte 2) 🎯 *Próxima etapa*
+- **Objetivo:** fazer o Charmander bater, o Gengar tomar dano/Stagger e responder com golpes simples.
+- **O que você pratica no Godot:** `Area3D` (hitboxes/hurtboxes), `Timer`, `ProgressBar` no HUD e `Signals` de vida/dano.
+- [ ] **Sistema de HP e Dano:** componente reutilizável de `Health` (HP atual/máximo, dano, morte/reset).
+- [ ] **Ataque Básico + 1ª Skill do Charmander (`1` e `2`):** hitbox corpo a corpo + projétil de fogo (Ember) mirando no cursor.
+- [ ] **Barra de Stagger / Break:** acertar fraqueza elemental (Fogo/Fantasma ou regra de teste) enche a barra de Stagger do Gengar e ativa o estado de **Break** (atordoado + dano extra).
+- [ ] **HUD de Combate:** barra de HP do Charmander + barra de HP e Stagger do Gengar no topo da tela.
+
+---
+
+### Fase 2 — Mecânicas de Boss estilo FFXIV (Protótipo 0: Parte 3)
+- **Objetivo:** transformar a luta contra o Gengar em um encontro tático e dinâmico.
+- **O que você pratica no Godot:** Máquinas de Estado simples (Idle → Cast → Execute → Recovery), `Decal` / `MeshInstance3D` para telegráficos no chão e tempo (*Timers*).
+- [ ] **Barra de Cast do Boss:** mostrar o nome e o tempo do ataque que o Gengar está preparando.
+- [ ] **3 Telegráficos Clássicos no Chão:**
+  - [ ] **Círculo AoE** (sair de cima antes de explodir);
+  - [ ] **Cone Frontal** (desviar pros lados/costas);
+  - [ ] **Donut** (anel com o centro seguro — entrar perto do Gengar!).
+- [ ] **Kit Completo do Charmander (`1–5`):** Ataque básico + 3 skills com cooldowns + 1 Ultimate única com feedback visual.
+- [ ] **Condição de Vitória / Wipe:** derrotar o Gengar ou reiniciar na porta da arena se o HP zerar.
+
+---
+
+### Fase 3 — Arquitetura *Data-Driven* (`Resources`) & Múltiplos Pokémon
+- **Objetivo:** parar de colocar números fixos no código e preparar o terreno para dezenas de Pokémon e skills.
+- **O que você pratica no Godot:** `Resource` customizado (`.tres`), `class_name`, herança/composição de dados.
+- [ ] Criar `PokemonSpeciesData` (`.tres`): nome, tipo elemental, papel (Tank/Healer/DPS), pasta de sprite, status base e referência às skills.
+- [ ] Criar `SkillData` (`.tres`): arquétipo (Projétil, Cone, AoE, Cura, Buff), dano, elemento, cooldown, alcance e VFX.
+- [ ] Suporte a variante **Shiny** (herdando da espécie base e sobrescrevendo status, sprites e kit de skills).
+- [ ] Adicionar **2º e 3º Pokémon de teste** (ex.: 1 Tank e 1 Healer) trocáveis no projeto antes de entrar na arena.
+
+---
+
+### Fase 4 — Party de Bots (Trindade MMO) & Mobs Comuns
+- **Objetivo:** deixar de jogar sozinho na arena e testar a Trindade **Tank / Healer / DPS**.
+- **O que você pratica no Godot:** `NavigationAgent3D` (ou steering simples), IA por prioridades e Party List (`F1–F4`).
+- [ ] **Inimigos Comuns:** 2–3 mobs simples com barra de HP, Stagger e tabela de *Aggro/Threat*.
+- [ ] **Party List (`F1–F4`) no HUD:** visualizar HP/status dos aliados e selecionar aliado para cura/escudo.
+- [ ] **IA dos Bots Aliados:**
+  - [ ] Bot **Tank:** puxa aggro e vira inimigos para longe do grupo;
+  - [ ] Bot **Healer:** cura o aliado com menor HP e aplica escudo;
+  - [ ] Bot **DPS:** ataca o alvo e sai de telegráficos vermelhos no chão.
+
+---
+
+### Fase 5 — Dungeon Procedural Modular & Loop de Run
+- **Objetivo:** sair da sala única e criar uma dungeon completa do início ao Boss Final.
+- **O que você pratica no Godot:** Instanciação dinâmica de cenas (`PackedScene.instantiate()`), grafos simples e transições.
+- [ ] Criar **peças modulares feitas à mão** (corredor, sala de combate, sala de tesouro, arena do Boss).
+- [ ] Gerador modular com **caminho principal claro + 2–3 desvios curtos** (sem labirinto confuso) + minimapa simples.
+- [ ] **Loop completo de Run:** entrar → limpar salas → Mini-Boss → Boss Final → tela de recompensa (XP, Ouro, Drops e chance de **Ovo Elemental**).
+- [ ] **Captura Direta:** derrotar mobs comuns permite tentar capturá-los durante a run.
+
+---
+
+### Fase 6 — O Hideout Inicial, Roster & Progressão do Pokémon
+- **Objetivo:** criar o primeiro Hub (Vila Inicial) para gerenciar seus Pokémon fora da dungeon.
+- **O que você pratica no Godot:** Troca de cenas mantendo estado global (**Autoload / Singleton** `GameManager`), sistema de Save/Load (`JSON` ou `Resource`).
+- [ ] **Cena do Hideout (Ato 1 — Vila Inicial):** iluminação aconchegante + Portal de Dungeon + NPCs estáticos iniciais.
+- [ ] **Save / Load:** salvar coleção de Pokémon, nível, XP, inventário e progresso.
+- [ ] **Incubadora de Ovos & Ascensão:** chocar Ovos Elementais (1ª evolução, chance de Alpha/Shiny) e usar cópias repetidas para subir Ascensão.
+- [ ] **Evolução & Troca de Roster:** upar nível do Pokémon, evoluir (nível / pedra) e escolher qual Pokémon controlar antes da run.
+
+---
+
+### Fase 7 — Loot, Equipamentos, Gemas, Profissões & Missões
+- **Objetivo:** dar profundidade de ARPG/MMO ao progresso entre uma dungeon e outra.
+- **O que você pratica no Godot:** UI complexa (`GridContainer`, tooltips, drag/click), tabelas de loot ponderadas e estado de quests.
+- [ ] **Inventário & 6 Slots de Equipamento:** Bandana, Relíquia/Orbe, Amuleto, 2 Talismãs, Held Item Especial, com raridades e sub-atributos.
+- [ ] **Gemas, Reroll & Refino:** encaixar gemas, trocar 1 atributo (estilo Diablo 4) e melhorar itens sem quebrar.
+- [ ] **Sistema de Profissões (máx. 2 por conta):** receitas, coleta de materiais nas dungeons e crafting.
+- [ ] **Quadro de Missões:** MSQ inicial, Quests de Desbloqueio (azuis), Quests de Guilda/Caça (PXG) e Patentes.
+
+---
+
+### Fase 8 — Bots Vivos no Mundo, Housing & Expansão (Endgame / Co-op)
+- **Objetivo:** dar vida de MMO ao Hideout e escalar conteúdo de endgame e multiplayer.
+- **O que você pratica no Godot:** Simulação abstrata em ciclos, UI de Marketplace/Chat, multiplayer (`ENet` / `MultiplayerSynchronizer`).
+- [ ] **Simulação de Bots no Hideout:** banco persistente de **300–400 perfis estratificados por faixa** (~100 "online" por ciclo), ritmos (*casual/regular/tryhard*), inventário próprio, **Marketplace** com compra/venda entre bots, presença visual no Hub e chat por personalidade (+ integração opcional com **API de IA** no futuro).
+- [ ] **Dificuldades & Raids:** Tiers (Normal → Difícil → Savage com mecânicas extras) e Raids de 8 Pokémon.
+- [ ] **Housing & Hubs Evolutivos:** casa decorável + novos Hubs dos Atos da MSQ + primeiras Campanhas Temáticas (filmes).
+- [ ] **Co-op Híbrido (Futuro):** hospedar seu Hideout para amigos reais entrarem na party junto com os bots.
