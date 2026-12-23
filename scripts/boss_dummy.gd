@@ -27,17 +27,6 @@ func _on_health_died() -> void:
 	print("[TESTE] Gengar morreu (died)")
 
 
-# DEBUG TEMPORARIO (remover depois do teste): T = dano 60, Y = dano negativo
-func _unhandled_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		return
-	if key.keycode == KEY_T:
-		_health.take_damage(60)
-	elif key.keycode == KEY_Y:
-		_health.take_damage(-10)
-
-
 func _process(_delta: float) -> void:
 	if _player == null:
 		return

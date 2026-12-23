@@ -8,13 +8,18 @@ extends CharacterBody3D
 @export var dash_speed: float = 15.0
 @export var dash_duration: float = 0.20
 @export var dash_cooldown: float = 1.0
+@export var attack_offset: float = 1.0 # distancia da hitbox a frente do Charmander
+@export var attack_duration: float = 0.2 # quanto tempo a hitbox fica ligada
+@export var attack_1_cooldown: float = 1
 
 var _dash_timer: float = 0.0
 var _dash_cd_timer: float = 0.0
 var _dash_dir: Vector3 = Vector3.ZERO
 var _facing_dir: Vector3 = Vector3(0.0, 0.0, 1.0)
+var _attack_1_cd_timer: float = 0.0
 
 @onready var _sprite: PMDSprite3D = $PMDSprite3D
+@onready var _attack_hitbox: Hitbox = $AttackHitbox
 
 signal dash_state_changed(cooldown_left: float, cooldown_total: float)
 
@@ -27,7 +32,11 @@ func _physics_process(delta: float) -> void:
 	if _dash_cd_timer > 0.0:
 		_dash_cd_timer = maxf(0.0, _dash_cd_timer - delta)
 		dash_state_changed.emit(_dash_cd_timer, dash_cooldown)
+	
+	if _attack_1_cd_timer > 0.0:
+		_attack_1_cd_timer = maxf(0.0, _attack_1_cd_timer - delta)
 
+    
 	var move_dir := _get_camera_relative_input()
 
 	# Dash (Espaco)
@@ -40,13 +49,7 @@ func _physics_process(delta: float) -> void:
 		_sprite.play("Hop", false, true)
 		dash_state_changed.emit(_dash_cd_timer, dash_cooldown)
 
-	# Ataque de teste (tecla 1) mirando no cursor do mouse no chao
-	if Input.is_action_just_pressed("skill_1") and _dash_timer <= 0.0:
-		var aim_dir := _get_mouse_ground_direction()
-		if aim_dir.length_squared() > 0.01:
-			_facing_dir = aim_dir
-			_sprite.set_facing_direction(_facing_dir)
-		_sprite.play("Attack", false, true)
+	_attack_1()
 
 	# Movimento horizontal
 	if _dash_timer > 0.0:
@@ -119,3 +122,22 @@ func _get_mouse_ground_direction() -> Vector3:
 		if delta_vec.length_squared() > 0.01:
 			return delta_vec.normalized()
 	return _facing_dir
+
+func _attack_1():
+	# Ataque de teste (tecla 1) mirando no cursor do mouse no chao
+	if _attack_1_cd_timer > 0.0:
+		return
+
+	if Input.is_action_just_pressed("skill_1"):
+		var aim_dir := _get_mouse_ground_direction()
+		if aim_dir.length_squared() > 0.01:
+			_facing_dir = aim_dir
+			_sprite.set_facing_direction(_facing_dir)
+		_sprite.play("Attack", false, true)
+		
+		_attack_hitbox.position = _facing_dir * attack_offset
+		_attack_hitbox.activate(attack_duration)
+		_attack_1_cd_timer = attack_1_cooldown
+
+
+	
