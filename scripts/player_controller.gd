@@ -11,6 +11,7 @@ extends CharacterBody3D
 @export var attack_offset: float = 1.0 # distancia da hitbox a frente do Charmander
 @export var attack_duration: float = 0.2 # quanto tempo a hitbox fica ligada
 @export var attack_1_cooldown: float = 1
+@export var hit_effect: PackedScene # efeito de impacto do ataque 1 (arrastar no Inspector)
 
 var _dash_timer: float = 0.0
 var _dash_cd_timer: float = 0.0
@@ -26,6 +27,7 @@ signal dash_state_changed(cooldown_left: float, cooldown_total: float)
 
 func _ready() -> void:
 	_sprite.oneshot_finished.connect(_on_sprite_oneshot_finished)
+	_attack_hitbox.hit.connect(_on_attack_hit)
 
 
 func _physics_process(delta: float) -> void:
@@ -76,6 +78,34 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 
 	move_and_slide()
+
+
+func _on_attack_hit(target: Node3D) -> void:
+	if hit_effect == null:
+		return # efeito e opcional: sem cena atribuida, o golpe so nao tem visual
+
+	# Direcao horizontal do Charmander ate o alvo (comprimento 1).
+	var to_target := target.global_position - global_position
+	to_target.y = 0.0
+	var dir := to_target.normalized()
+
+	var fx := hit_effect.instantiate() as VFXController
+	fx.one_shot = true # toca uma vez, em vez de repetir em loop
+	fx.autoplay = false
+	get_tree().current_scene.add_child(fx)
+
+	# Caixa de ataque no mundo: centro e metade do tamanho (a caixa nao gira).
+	var box := _attack_hitbox.get_node("CollisionShape3D") as CollisionShape3D
+	var box_center := box.global_position
+	var box_half := (box.shape as BoxShape3D).size / 2.0
+
+	var contact := target.global_position.clamp(box_center - box_half, box_center + box_half) # O ponto de contato está entre o bottom e o top da caixa
+	contact.y = box_center.y
+	fx.global_position = contact
+
+	fx.rotation.y = atan2(-dir.z, dir.x) + PI # o efeito aponta ao longo do eixo X local
+	fx.play()
+	get_tree().create_timer(0.5).timeout.connect(fx.queue_free)
 
 
 func _on_sprite_oneshot_finished(_anim_name: String) -> void:

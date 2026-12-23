@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b1irxoyj1nf0d" path="res://scripts/dungeon_room_builder.gd" id="1_room"]
 [ext_resource type="Script" uid="uid://8qfulniriilm" path="res://scripts/player_controller.gd" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://bnyywch8twv3e" path="res://assets/BinbunVFX/muzzle_flash/effects/short_flash/short_flash_06.tscn" id="3_idn0k"]
 [ext_resource type="Script" uid="uid://ctjwx3ld1n4rg" path="res://scripts/pmd_sprite_3d.gd" id="3_sprite"]
 [ext_resource type="Script" uid="uid://2jsjhxpw8j81" path="res://scripts/torch_flicker.gd" id="4_flicker"]
 [ext_resource type="Script" uid="uid://b7qvu13xa6ufq" path="res://scripts/health.gd" id="5_3f8yl"]
@@ -57,6 +58,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.5)
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("2_player")
+hit_effect = ExtResource("3_idn0k")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=1975895629]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)

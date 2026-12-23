@@ -3,6 +3,8 @@ extends Area3D
 ## Caixa de dano reutilizavel. Fica desligada; activate() liga por um instante.
 ## Ela so avisa quem entrou (body_entered). Quem ela enxerga e definido pela Mask.
 
+signal hit(target: Node3D)
+
 @export var damage: int = 10
 
 var _time_left: float = 0.0
@@ -42,3 +44,4 @@ func _on_body_entered(body: Node3D) -> void:
 	
 	body_health.take_damage(damage)
 	_already_hit.append(body)
+	hit.emit(body)
