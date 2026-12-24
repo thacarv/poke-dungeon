@@ -21,7 +21,7 @@
 ### Decisões Base Já Fechadas
 - **Engine:** **Godot 4** (GDScript).
 - **Protagonista:** Você controla **apenas 1 Pokémon** por vez (sem treinador).
-- **Câmera:** Fixa inclinada (2.5D), com **rotação livre apenas no eixo horizontal** (sem inclinação vertical) e **zoom**.
+- **Câmera:** Fixa inclinada (2.5D, ângulo diagonal), apenas com **zoom**. *(Decisão provisória, a confirmar no desenho dos ambientes: a rotação horizontal com `RMB` continua implementada, desligada por `rotation_enabled`. Ver `docs/decisoes.md`, item 5.)*
 - **Direção de Arte:** **Estilo híbrido** — sprites 2D (pixel art ou outros estilos 2D) integrados a cenários 3D estilizados com iluminação rica e VFX 2D/3D para habilidades e efeitos.
 - **Mundo Vivo (Bots):** Outros **Pokémon aventureiros** (bots) povoam o Hideout, possuem profissões, objetivos próprios, movimentam o Marketplace e podem formar party com o jogador.
 - **Aquisição & Progressão Inicial:**
@@ -42,7 +42,7 @@
   - **Movimento:** `WASD`.
   - **Dash / Esquiva:** `Espaço` por padrão (todas as teclas remapeáveis).
   - **Habilidades:** `1–5` (Ataque Básico / Skills compartilhadas com variações visuais + **Ultimate única**; remapeável).
-  - **Câmera:** Rotação horizontal com `RMB` segurado + Zoom na roda do mouse (sem inclinação vertical).
+  - **Câmera:** Fixa; apenas Zoom na roda do mouse. *(Rotação com `RMB` existe, mas está desligada por padrão; ver item 5 de `docs/decisoes.md`.)*
   - **Mira Híbrida:**
     - *Skillshots* e áreas no chão (AoE) seguem o **cursor do mouse**;
     - Habilidades de alvo único travam no **target selecionado** (clique no inimigo ou `Tab`);
@@ -156,7 +156,7 @@
 ## 6. Direção de Arte 2.5D & Arquitetura no Godot 4 *(Definido)*
 
 - **Pipeline Visual Híbrido (2.5D / HD-2D):**
-  - **Sprites de Personagens/Pokémon:** sprites de **8 direções** (`PMDCollab/SpriteCollab`) renderizados em `Sprite3D` no Godot 4, trocando de direção dinamicamente conforme o ângulo relativo entre o Pokémon e a câmera giratória horizontal.
+  - **Sprites de Personagens/Pokémon:** sprites de **8 direções** (`PMDCollab/SpriteCollab`) renderizados em `Sprite3D` no Godot 4, trocando de direção dinamicamente conforme o ângulo relativo entre o Pokémon e a câmera (hoje fixa; a lógica de ângulo relativo continua valendo caso a câmera volte a girar ou gire em momentos scriptados).
   - **Cenários 3D Estilizados + Iluminação:** assets 3D gratuitos estilizados (ex.: *KayKit / Kenney / Quaternius*) combinados com `WorldEnvironment` (luz direcional, tochas `OmniLight3D`, sombras suaves, *Glow/Bloom*, névoa volumétrica/exponencial e *Depth of Field* sutil) + VFX 2D/3D híbridos para habilidades e telegráficos.
 - **Arquitetura *Data-Driven* no Godot 4:**
   - Uso de **`Resource` customizados (`.tres`)** para separar completamente os dados da lógica de gameplay:

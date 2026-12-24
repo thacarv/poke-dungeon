@@ -1,17 +1,20 @@
 extends Node3D
 ## Camera 2.5D estilo Octopath / Ragnarok:
 ## - Inclinacao vertical fixa (nao sobe/desce)
-## - Rotacao horizontal livre segurando Botao Direito do Mouse (RMB)
+## - Rotacao horizontal com Botao Direito (RMB), DESLIGADA por padrao (rotation_enabled)
 ## - Zoom suave com a roda do mouse
 
 @export var target_path: NodePath
 @export var follow_smoothness: float = 10.0
 @export var rotation_sensitivity: float = 0.0065
-@export var pitch_degrees: float = -34.0
+@export var pitch_degrees: float = -35.0
 @export var min_zoom: float = 6.5
-@export var max_zoom: float = 16.0
+@export var max_zoom: float = 20.0
 @export var zoom_step: float = 1.2
 @export var zoom_smoothness: float = 10.0
+@export var start_zoom: float = 16.0
+@export var rotation_enabled: bool = false # camera fixa por padrao; ligue para girar com o botao direito
+
 
 var _target: Node3D = null
 var _is_rotating: bool = false
@@ -23,6 +26,8 @@ var _current_zoom: float = 10.5
 
 
 func _ready() -> void:
+	_target_zoom = start_zoom
+	_current_zoom = start_zoom
 	if target_path != NodePath(""):
 		_target = get_node_or_null(target_path)
 	_pitch_pivot.rotation_degrees.x = pitch_degrees
@@ -34,7 +39,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
-			_is_rotating = mb.pressed
+			_is_rotating = mb.pressed and rotation_enabled
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			_target_zoom = clampf(_target_zoom - zoom_step, min_zoom, max_zoom)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:

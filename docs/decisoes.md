@@ -31,3 +31,10 @@ Formato: `Decisão | Motivo | Alternativa descartada | Gatilho para revisitar`.
 - **Motivo:** capturar cria instância nova de `Ally` sem herdar nada do boss; o mesmo Pokémon tem vida diferente conforme a situação.
 - **Alternativa descartada:** herança (`Boss extends Gengar`) e cena por espécie × papel.
 - **Gatilho para revisitar:** ao criar `PokemonSpeciesData` e as definições de dungeon (Fase 3).
+
+## 5. Câmera fixa, só com zoom (Fase 1, provisória, implementada)
+
+- **Decisão:** manter 3D com câmera fixa (yaw 45°, pitch -35°, zoom inicial 16, máx. 20) e rotação do jogador desligada (`rotation_enabled = false` no `CameraRig`). Provisória: fecha de verdade ao desenhar os ambientes.
+- **Motivo:** luz volumétrica e ataques 2D+3D pedem motor 3D; câmera fixa permite compor a atmosfera e tira a briga do mouse entre mirar e girar. Pitch -45° achatava os sprites (billboard em pé perde altura aparente por `cos(pitch)`).
+- **Alternativa descartada:** 2D isométrico (migrar custa reescrever o mundo e perder luz/câmera/pacotes 3D) e câmera rotativa livre.
+- **Gatilho para revisitar:** oclusão (pilar/parede escondendo boss ou telegraph), o moodboard apontar para câmera livre, ou surgir a ideia de giros scriptados por zona (`Area3D`, ex.: porta, escada em espiral).

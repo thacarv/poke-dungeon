@@ -126,7 +126,7 @@ max_hp = 2000
 metadata/_custom_type_script = "uid://b7qvu13xa6ufq"
 
 [node name="CameraRig" type="Node3D" parent="." unique_id=937271012]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.5)
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0.1, 4.5)
 script = ExtResource("5_cam")
 target_path = NodePath("../Player")
 
@@ -168,7 +168,6 @@ text = "POKE-DUNGEON | Prototipo 0 (2.5D)"
 [node name="ControlsLabel" type="Label" parent="HUD/Control/MarginContainer/VBoxContainer" unique_id=1933695967]
 layout_mode = 2
 text = "WASD: Mover | Espaco: Dash
-Botao Direito + Mouse: Girar Camera
 Scroll: Zoom | 1: Ataque (mira no mouse)"
 
 [node name="DashLabel" type="Label" parent="HUD/Control/MarginContainer/VBoxContainer" unique_id=372074496]
