@@ -38,3 +38,10 @@ Formato: `Decisão | Motivo | Alternativa descartada | Gatilho para revisitar`.
 - **Motivo:** luz volumétrica e ataques 2D+3D pedem motor 3D; câmera fixa permite compor a atmosfera e tira a briga do mouse entre mirar e girar. Pitch -45° achatava os sprites (billboard em pé perde altura aparente por `cos(pitch)`).
 - **Alternativa descartada:** 2D isométrico (migrar custa reescrever o mundo e perder luz/câmera/pacotes 3D) e câmera rotativa livre.
 - **Gatilho para revisitar:** oclusão (pilar/parede escondendo boss ou telegraph), o moodboard apontar para câmera livre, ou surgir a ideia de giros scriptados por zona (`Area3D`, ex.: porta, escada em espiral).
+
+## 6. Atraso do acerto do ataque básico (Fase 1, implementado e testado)
+
+- **Decisão:** a hitbox liga `attack_hit_delay` (0,24 s, perto do HitFrame da animação) depois do aperto, via `await get_tree().create_timer(...)` em `_attack_1`; o cooldown é armado **antes** do `await`. Direção da mira fixada no aperto; a caixa é filha do Player e acompanha o corpo, então sair do alcance da caixa durante o atraso faz o golpe errar.
+- **Motivo:** uma linha, sem estado extra; dano sincronizado com o golpe visual; dá risco e compromisso ao golpe sem sistema de cancelamento (a regra "alvo dentro da caixa" já vem da física do `Area3D`). Armar o cooldown depois do `await` deixava vários apertos passarem e reiniciava a animação.
+- **Alternativa descartada:** relógio manual no `_physics_process`; ler o `HitFrame` do `AnimData.xml`; cancelar o golpe ao andar; travar a caixa no mundo (fica para AoE de chão do boss).
+- **Gatilho para revisitar:** golpe interrompível (stagger, morte do Player), ou skill cujo atraso deva vir do dado da habilidade (Fase 3).

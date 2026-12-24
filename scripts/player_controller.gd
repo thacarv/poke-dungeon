@@ -11,6 +11,7 @@ extends CharacterBody3D
 @export var attack_offset: float = 1.0 # distancia da hitbox a frente do Charmander
 @export var attack_duration: float = 0.2 # quanto tempo a hitbox fica ligada
 @export var attack_1_cooldown: float = 1
+@export var attack_hit_delay: float = 0.24 # atraso entre apertar a tecla e a hitbox ligar (HitFrame da animacao)
 @export var hit_effect: PackedScene # efeito de impacto do ataque 1 (arrastar no Inspector)
 
 var _dash_timer: float = 0.0
@@ -159,6 +160,8 @@ func _attack_1():
 		return
 
 	if Input.is_action_just_pressed("skill_1"):
+		
+		_attack_1_cd_timer = attack_1_cooldown
 		var aim_dir := _get_mouse_ground_direction()
 		if aim_dir.length_squared() > 0.01:
 			_facing_dir = aim_dir
@@ -166,8 +169,8 @@ func _attack_1():
 		_sprite.play("Attack", false, true)
 		
 		_attack_hitbox.position = _facing_dir * attack_offset
+		await get_tree().create_timer(attack_hit_delay).timeout
 		_attack_hitbox.activate(attack_duration)
-		_attack_1_cd_timer = attack_1_cooldown
 
 
 	
