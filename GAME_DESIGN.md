@@ -239,7 +239,9 @@
 
 ---
 
-### Fase 1 — Combate Básico & Alvo (Protótipo 0: Parte 2) 🎯 *Próxima etapa*
+> **Estado real e passos numerados:** ver [`ROADMAP.md`](./ROADMAP.md). Os checkboxes abaixo são a visão de alto nível e podem ficar atrás do roadmap vivo.
+
+### Fase 1 — Combate Básico & Alvo (Protótipo 0: Parte 2) 🎯 *Em andamento*
 - **Objetivo:** fazer o Charmander bater, o Gengar tomar dano/Stagger e responder com golpes simples.
 - **O que você pratica no Godot:** `Area3D` (hitboxes/hurtboxes), `Timer`, `ProgressBar` no HUD e `Signals` de vida/dano.
 - [ ] **Sistema de HP e Dano:** componente reutilizável de `Health` (HP atual/máximo, dano, morte/reset).
